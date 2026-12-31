@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SFT RANE | Student Portal</title>
+  <style>
+    :root {
+      --bg-primary: #050811;
+      --bg-secondary: #0a1f44;
+      --accent: #38bdf8;
+      --accent-2: #2563eb;
+      --glass-bg: rgba(15, 23, 42, 0.62);
+      --glass-border: rgba(56, 189, 248, 0.28);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: radial-gradient(circle at top right, var(--bg-secondary), var(--bg-primary) 62%, #000000);
+      color: var(--text-main);
+      padding: 1.2rem;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(85px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .orb-1 {
+      width: 280px;
+      height: 280px;
+      background: rgba(56, 189, 248, 0.22);
+      top: -60px;
+      right: -50px;
+    }
+
+    .orb-2 {
+      width: 320px;
+      height: 320px;
+      background: rgba(37, 99, 235, 0.2);
+      bottom: -80px;
+      left: -60px;
+    }
+
+    .auth-card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 470px;
+      padding: 2.2rem 1.8rem;
+      border-radius: 22px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 0 40px rgba(14, 165, 233, 0.2), inset 0 0 18px rgba(56, 189, 248, 0.08);
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.3rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      margin-bottom: 0.7rem;
+    }
+
+    .brand-title {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: var(--accent);
+      text-shadow: 0 0 15px rgba(56, 189, 248, 0.55);
+      margin-bottom: 0.25rem;
+    }
+
+    .subtitle {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-bottom: 1.4rem;
+    }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+      padding: 0.3rem;
+      border-radius: 12px;
+      background: rgba(2, 6, 23, 0.75);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      margin-bottom: 1.4rem;
+    }
+
+    .mode-btn {
+      padding: 0.6rem;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .mode-btn.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #ffffff;
+    }
+
+    .input-group {
+      text-align: left;
+      margin-bottom: 1rem;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 0.82rem;
+      color: #bae6fd;
+      margin-bottom: 0.4rem;
+    }
+
+    .input-group input,
+    .input-group select {
+      width: 100%;
+      padding: 0.78rem 0.9rem;
+      border-radius: 11px;
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      background: rgba(2, 6, 23, 0.75);
+      color: #ffffff;
+      font-size: 0.95rem;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    .input-group input:focus,
+    .input-group select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.4);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.8rem;
+    }
+
+    @media (max-width: 480px) {
+      .row-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .register-fields {
+      display: none;
+    }
+
+    .register-fields.show {
+      display: block;
+    }
+
+    .photo-preview-wrap {
+      margin-top: 0.6rem;
+      display: none;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .photo-preview-wrap.show {
+      display: flex;
+    }
+
+    .photo-preview {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--accent);
+    }
+
+    .photo-note {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      text-align: left;
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 0.9rem;
+      margin-top: 0.5rem;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 0 20px rgba(37, 99, 235, 0.45);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-submit:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 26px rgba(56, 189, 248, 0.65);
+    }
+
+    .btn-submit:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .status-box {
+      margin-top: 1rem;
+      padding: 0.65rem 0.85rem;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      display: none;
+    }
+
+    .status-box.error {
+      display: block;
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+
+    .status-box.success {
+      display: block;
+      background: rgba(34, 197, 94, 0.15);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      color: #86efac;
+    }
+  </style>
+</head>
+<body>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <main class="auth-card">
+    <span class="badge">SFT RANE • 2027 / 2028 / 2029</span>
+    <h1 class="brand-title">SFT RANE</h1>
+    <p class="subtitle" id="subtitleText">NIC අංකයෙන් ඉක්මනින් ප්‍රවේශ වන්න</p>
+
+    <div class="mode-switch">
+      <button type="button" class="mode-btn active" id="loginTabBtn">NIC Login (ඊළඟ වාර)</button>
+      <button type="button" class="mode-btn" id="registerTabBtn">පළමු වර ලියාපදිංචිය</button>
+    </div>
+
+    <form id="portalAuthForm">
+      <div class="input-group">
+        <label for="nicInput">ජාතික හැඳුනුම්පත් අංකය (NIC)</label>
+        <input
+          type="text"
+          id="nicInput"
+          placeholder="උදා: 200712345678 හෝ 991234567V"
+          autocomplete="off"
+          required
+        />
+      </div>
+
+      <div class="register-fields" id="registerFields">
+        <div class="input-group">
+          <label for="nameInput">සම්පූර්ණ නම (Full Name)</label>
+          <input type="text" id="nameInput" placeholder="උදා: Sandaru Sampath" />
+        </div>
+
+        <div class="row-2">
+          <div class="input-group">
+            <label for="examYearSelect">A/L Exam Year</label>
+            <select id="examYearSelect">
+              <option value="2027">2027</option>
+              <option value="2028">2028</option>
+              <option value="2029">2029</option>
+            </select>
+          </div>
+
+          <div class="input-group">
+            <label for="districtSelect">දිස්ත්‍රික්කය (District)</label>
+            <select id="districtSelect">
+              <option value="">තෝරන්න</option>
+              <option value="Ampara">Ampara</option>
+              <option value="Anuradhapura">Anuradhapura</option>
+              <option value="Badulla">Badulla</option>
+              <option value="Batticaloa">Batticaloa</option>
+              <option value="Colombo">Colombo</option>
+              <option value="Galle">Galle</option>
+              <option value="Gampaha">Gampaha</option>
+              <option value="Hambantota">Hambantota</option>
+              <option value="Jaffna">Jaffna</option>
+              <option value="Kalutara">Kalutara</option>
+              <option value="Kandy">Kandy</option>
+              <option value="Kegalle">Kegalle</option>
+              <option value="Kilinochchi">Kilinochchi</option>
+              <option value="Kurunegala">Kurunegala</option>
+              <option value="Mannar">Mannar</option>
+              <option value="Matale">Matale</option>
+              <option value="Matara">Matara</option>
+              <option value="Monaragala">Monaragala</option>
+              <option value="Mullaitivu">Mullaitivu</option>
+              <option value="Nuwara Eliya">Nuwara Eliya</option>
+              <option value="Polonnaruwa">Polonnaruwa</option>
+              <option value="Puttalam">Puttalam</option>
+              <option value="Ratnapura">Ratnapura</option>
+              <option value="Trincomalee">Trincomalee</option>
+              <option value="Vavuniya">Vavuniya</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label for="wpInput">WhatsApp අංකය</label>
+          <input type="tel" id="wpInput" placeholder="උදා: 0771234567" />
+        </div>
+
+        <div class="input-group">
+          <label for="photoInput">ශිෂ්‍ය ඡායාරූපය (Photo)</label>
+          <input type="file" id="photoInput" accept="image/*" />
+          <div class="photo-preview-wrap" id="photoPreviewWrap">
+            <img id="photoPreview" class="photo-preview" alt="Preview" />
+            <span class="photo-note">ඡායාරූපය ස්වයංක්‍රීයව සකස් කර සුරැකේ</span>
+          </div>
+        </div>
+      </div>
+
+      <button type="submit" id="submitBtn" class="btn-submit">NIC මඟින් ප්‍රවේශ වන්න</button>
+    </form>
+
+    <div id="statusBox" class="status-box"></div>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      updateDoc,
+      Timestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAzGl4kEO5XnEbZdHSGUjLD3Z48txeV-rk",
+      authDomain: "sft-rane-portal.firebaseapp.com",
+      projectId: "sft-rane-portal",
+      storageBucket: "sft-rane-portal.firebasestorage.app",
+      messagingSenderId: "228330396540",
+      appId: "1:228330396540:web:f3c3521d10eecacb49e2f9",
+      measurementId: "G-KJ2B3G59Z0"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // මේ device/browser එකට unique ID එකක් සකසා localStorage හි තබා ගැනීම
+    function getOrCreateDeviceId() {
+      let id = localStorage.getItem("sft_rane_device_id");
+      if (!id) {
+        id = "dev_" + Math.random().toString(36).slice(2) + "_" + Date.now().toString(36);
+        localStorage.setItem("sft_rane_device_id", id);
+      }
+      return id;
+    }
+    const currentDeviceId = getOrCreateDeviceId();
+
+    const month = new Date().getMonth();
+    const themes = {
+      0: { primary: "#081b38", accent: "#38bdf8", accent2: "#0284c7" },
+      1: { primary: "#0c1836", accent: "#60a5fa", accent2: "#2563eb" },
+      2: { primary: "#062326", accent: "#2dd4bf", accent2: "#0d9488" },
+      3: { primary: "#07261e", accent: "#34d399", accent2: "#059669" },
+      4: { primary: "#07242c", accent: "#22d3ee", accent2: "#0891b2" },
+      5: { primary: "#0a1f44", accent: "#38bdf8", accent2: "#1d4ed8" },
+      6: { primary: "#082238", accent: "#38bdf8", accent2: "#0284c7" },
+      7: { primary: "#07241c", accent: "#4ade80", accent2: "#16a34a" },
+      8: { primary: "#13163b", accent: "#818cf8", accent2: "#4f46e5" },
+      9: { primary: "#1a1338", accent: "#a78bfa", accent2: "#7c3aed" },
+      10: { primary: "#211418", accent: "#fb923c", accent2: "#ea580c" },
+      11: { primary: "#081c36", accent: "#38bdf8", accent2: "#2563eb" }
+    };
+    const activeTheme = themes[month] || themes[11];
+    document.documentElement.style.setProperty("--bg-secondary", activeTheme.primary);
+    document.documentElement.style.setProperty("--accent", activeTheme.accent);
+    document.documentElement.style.setProperty("--accent-2", activeTheme.accent2);
+
+    let mode = "login";
+    let compressedPhotoBase64 = "";
+
+    const loginTabBtn = document.getElementById("loginTabBtn");
+    const registerTabBtn = document.getElementById("registerTabBtn");
+    const registerFields = document.getElementById("registerFields");
+    const subtitleText = document.getElementById("subtitleText");
+    const submitBtn = document.getElementById("submitBtn");
+    const statusBox = document.getElementById("statusBox");
+
+    const nicInput = document.getElementById("nicInput");
+    const nameInput = document.getElementById("nameInput");
+    const examYearSelect = document.getElementById("examYearSelect");
+    const districtSelect = document.getElementById("districtSelect");
+    const wpInput = document.getElementById("wpInput");
+    const photoInput = document.getElementById("photoInput");
+    const photoPreviewWrap = document.getElementById("photoPreviewWrap");
+    const photoPreview = document.getElementById("photoPreview");
+
+    function setMode(newMode) {
+      mode = newMode;
+      statusBox.style.display = "none";
+      if (mode === "login") {
+        loginTabBtn.classList.add("active");
+        registerTabBtn.classList.remove("active");
+        registerFields.classList.remove("show");
+        subtitleText.textContent = "NIC අංකයෙන් ඉක්මනින් ප්‍රවේශ වන්න";
+        submitBtn.textContent = "NIC මඟින් ප්‍රවේශ වන්න";
+      } else {
+        registerTabBtn.classList.add("active");
+        loginTabBtn.classList.remove("active");
+        registerFields.classList.add("show");
+        subtitleText.textContent = "පළමු වරට විස්තර ඇතුළත් කර ලියාපදිංචි වන්න";
+        submitBtn.textContent = "සුරැකිව ලියාපදිංචි වන්න";
+      }
+    }
+
+    loginTabBtn.addEventListener("click", () => setMode("login"));
+    registerTabBtn.addEventListener("click", () => setMode("register"));
+
+    function showStatus(msg, type) {
+      statusBox.textContent = msg;
+      statusBox.className = `status-box ${type}`;
+    }
+
+    function isValidNIC(nic) {
+      return /^[0-9]{9}[VX]$/.test(nic) || /^[0-9]{12}$/.test(nic);
+    }
+
+    function normalizeLKWhatsApp(rawWp) {
+      const cleaned = rawWp.replace(/[\s\-()]/g, "");
+      if (/^\+947[0-9]{8}$/.test(cleaned)) return "0" + cleaned.slice(3);
+      if (/^947[0-9]{8}$/.test(cleaned)) return "0" + cleaned.slice(2);
+      if (/^07[0-9]{8}$/.test(cleaned)) return cleaned;
+      return null;
+    }
+
+    photoInput.addEventListener("change", () => {
+      const file = photoInput.files?.[0];
+      if (!file) {
+        compressedPhotoBase64 = "";
+        photoPreviewWrap.classList.remove("show");
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const maxSize = 260;
+          let width = img.width;
+          let height = img.height;
+
+          if (width > height && width > maxSize) {
+            height = Math.round((height * maxSize) / width);
+            width = maxSize;
+          } else if (height >= width && height > maxSize) {
+            width = Math.round((width * maxSize) / height);
+            height = maxSize;
+          }
+
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, width, height);
+
+          compressedPhotoBase64 = canvas.toDataURL("image/jpeg", 0.72);
+          photoPreview.src = compressedPhotoBase64;
+          photoPreviewWrap.classList.add("show");
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function saveSessionAndGo(nic, data) {
+      const expiryDate = data.expiryDate ? data.expiryDate.toDate() : null;
+      sessionStorage.setItem("sft_rane_session", JSON.stringify({
+        nic: nic,
+        deviceId: currentDeviceId,
+        name: data.name || "ශිෂ්‍යයා",
+        batch: data.batch || data.examYear || "2027",
+        district: data.district || "",
+        whatsapp: data.whatsapp || "",
+        photo: data.photo || "",
+        packType: data.packType || "1-year",
+        points: Number(data.points || 0),
+        expiryISO: expiryDate ? expiryDate.toISOString() : null
+      }));
+
+      showStatus(`ආයුබෝවන් ${data.name || ""}! Dashboard වෙත යොමු කරමින්...`, "success");
+      setTimeout(() => {
+        window.location.href = "dashboard.html";
+      }, 950);
+    }
+
+    document.getElementById("portalAuthForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const nic = nicInput.value.trim().toUpperCase();
+
+      if (!isValidNIC(nic)) {
+        showStatus("නිවැරදි NIC අංකයක් ඇතුළත් කරන්න (9+V/X හෝ ඉලක්කම් 12).", "error");
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "සකසමින් පවතී...";
+      statusBox.style.display = "none";
+
+      try {
+        const studentRef = doc(db, "students", nic);
+        const snap = await getDoc(studentRef);
+
+        if (mode === "register") {
+          if (snap.exists()) {
+            showStatus("මෙම NIC අංකය දැනටමත් ලියාපදිංචි වී ඇත. 'NIC Login' ටැබ් එකෙන් පිවිසෙන්න.", "error");
+            return;
+          }
+
+          const fullName = nameInput.value.trim();
+          const examYear = examYearSelect.value;
+          const district = districtSelect.value;
+          const wpNormalized = normalizeLKWhatsApp(wpInput.value.trim());
+
+          if (!fullName) {
+            showStatus("කරුණාකර ඔබගේ සම්පූර්ණ නම ඇතුළත් කරන්න.", "error");
+            return;
+          }
+          if (!district) {
+            showStatus("කරුණාකර ඔබගේ දිස්ත්‍රික්කය තෝරන්න.", "error");
+            return;
+          }
+          if (!wpNormalized) {
+            showStatus("නිවැරදි WhatsApp අංකයක් ඇතුළත් කරන්න (උදා: 0771234567).", "error");
+            return;
+          }
+
+          const defaultExpiry = new Date();
+          defaultExpiry.setFullYear(defaultExpiry.getFullYear() + 1);
+
+          const newStudentDoc = {
+            name: fullName,
+            nic: nic,
+            batch: examYear,
+            examYear: examYear,
+            district: district,
+            whatsapp: wpNormalized,
+            photo: compressedPhotoBase64,
+            packType: "1-year",
+            isActive: true,
+            points: 0,
+            activeDeviceId: currentDeviceId,
+            expiryDate: Timestamp.fromDate(defaultExpiry),
+            createdAt: Timestamp.now(),
+            lastLoginAt: Timestamp.now()
+          };
+
+          await setDoc(studentRef, newStudentDoc);
+          saveSessionAndGo(nic, newStudentDoc);
+          return;
+        }
+
+        // NIC Login Mode
+        if (!snap.exists()) {
+          showStatus("මෙම NIC අංකය තවම ලියාපදිංචි වී නොමැත. 'පළමු වර ලියාපදිංචිය' ටැබ් එකෙන් විස්තර ඇතුළත් කරන්න.", "error");
+          return;
+        }
+
+        const student = snap.data();
+
+        if (student.isActive !== true) {
+          showStatus("ඔබගේ ගිණුම දැනට අක්‍රීය කර ඇත.", "error");
+          return;
+        }
+
+        const expiryDate = student.expiryDate ? student.expiryDate.toDate() : null;
+        if (expiryDate && new Date() > expiryDate) {
+          showStatus("ඔබගේ පාඩම් කාලය අවසන් වී ඇත. කරුණාකර අලුත් කරගන්න.", "error");
+          return;
+        }
+
+        // Single-Device Lock Check
+        if (student.activeDeviceId && student.activeDeviceId !== currentDeviceId) {
+          showStatus("මෙම NIC ගිණුම දැනටමත් වෙනත් Device එකකින් සම්බන්ධ කර ඇත. එකම NIC එකෙන් devices දෙකකින් log විය නොහැක.", "error");
+          return;
+        }
+
+        if (!student.activeDeviceId) {
+          await updateDoc(studentRef, {
+            activeDeviceId: currentDeviceId,
+            lastLoginAt: Timestamp.now()
+          });
+        } else {
+          await updateDoc(studentRef, {
+            lastLoginAt: Timestamp.now()
+          });
+        }
+
+        saveSessionAndGo(nic, student);
+
+      } catch (err) {
+        console.error("Auth error:", err);
+        showStatus("Firestore සම්බන්ධතාවයේ දෝෂයක්. Rules සහ අන්තර්ජාලය පරීක්ෂා කරන්න.", "error");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = mode === "login" ? "NIC මඟින් ප්‍රවේශ වන්න" : "සුරැකිව ලියාපදිංචි වන්න";
+      }
+    });
+  </script>
+</body>
+</html>
