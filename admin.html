@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SFT RANE | Admin Panel</title>
+  <style>
+    :root {
+      --bg-primary: #050811;
+      --bg-secondary: #0a1f44;
+      --accent: #38bdf8;
+      --accent-2: #2563eb;
+      --glass-bg: rgba(15, 23, 42, 0.68);
+      --glass-border: rgba(56, 189, 248, 0.25);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top right, var(--bg-secondary), var(--bg-primary) 65%, #000000);
+      color: var(--text-main);
+      padding: 1.4rem;
+    }
+
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      border-radius: 18px;
+      box-shadow: 0 0 25px rgba(14, 165, 233, 0.12);
+    }
+
+    .lock-screen {
+      max-width: 390px;
+      margin: 9vh auto;
+      padding: 2rem 1.7rem;
+      text-align: center;
+    }
+
+    .lock-screen input {
+      width: 100%;
+      padding: 0.85rem;
+      border-radius: 11px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(2, 6, 23, 0.8);
+      color: #fff;
+      font-size: 1rem;
+      text-align: center;
+      margin: 0.6rem 0;
+    }
+
+    .secret-input-wrap {
+      position: relative;
+      width: 100%;
+      margin: 0.6rem 0;
+    }
+
+    .secret-input-wrap input {
+      width: 100%;
+      padding: 0.85rem 2.7rem 0.85rem 0.85rem;
+      border-radius: 11px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(2, 6, 23, 0.8);
+      color: #fff;
+      font-size: 1rem;
+      text-align: center;
+      margin: 0;
+    }
+
+    .toggle-secret-btn {
+      position: absolute;
+      right: 0.65rem;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      cursor: pointer;
+      padding: 0.25rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+      transition: color 0.18s ease, background 0.18s ease;
+    }
+
+    .toggle-secret-btn:hover {
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 0.8rem 1rem;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 0.4rem;
+    }
+
+    .admin-app {
+      display: none;
+      max-width: 1320px;
+      margin: 0 auto;
+    }
+
+    .admin-app.show {
+      display: block;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      padding: 1.2rem 1.5rem;
+      margin-bottom: 1.4rem;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+    }
+
+    .tab-btn {
+      padding: 0.55rem 0.95rem;
+      border-radius: 10px;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      background: rgba(2, 6, 23, 0.7);
+      color: #e2e8f0;
+      font-weight: 600;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+    }
+
+    .panel-section {
+      display: none;
+      padding: 1.4rem;
+    }
+
+    .panel-section.active {
+      display: block;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+      margin-bottom: 1.3rem;
+    }
+
+    .stat-card {
+      padding: 1.2rem 1.3rem;
+      border-radius: 14px;
+      background: rgba(2, 6, 23, 0.78);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+    }
+
+    .stat-label {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .stat-num {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin-top: 0.35rem;
+    }
+
+    .stat-num.online-num {
+      color: #4ade80;
+    }
+
+    .online-student-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.85rem 1rem;
+      border-radius: 12px;
+      background: rgba(2, 6, 23, 0.72);
+      border: 1px solid rgba(74, 222, 128, 0.28);
+      margin-bottom: 0.65rem;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .item-card {
+      padding: 1rem;
+      border-radius: 14px;
+      background: rgba(2, 6, 23, 0.72);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .item-card label {
+      display: block;
+      font-size: 0.78rem;
+      color: #bae6fd;
+      margin-bottom: 0.2rem;
+    }
+
+    .item-card input {
+      width: 100%;
+      padding: 0.55rem 0.7rem;
+      border-radius: 9px;
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      background: rgba(15, 23, 42, 0.92);
+      color: #fff;
+      font-size: 0.85rem;
+    }
+
+    .btn-save {
+      padding: 0.58rem 0.95rem;
+      border: none;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .status-txt {
+      font-size: 0.78rem;
+      color: #86efac;
+      min-height: 1rem;
+    }
+
+    .search-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.7rem;
+      margin: 1rem 0;
+    }
+
+    .search-box input {
+      flex: 1;
+      min-width: 240px;
+      padding: 0.72rem 0.9rem;
+      border-radius: 10px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(2, 6, 23, 0.8);
+      color: #fff;
+    }
+
+    .student-result-card {
+      padding: 1.2rem;
+      border-radius: 14px;
+      background: rgba(2, 6, 23, 0.75);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      margin-top: 1rem;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.7rem;
+      margin-top: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="lock-screen glass" id="lockScreen">
+    <h1 style="color:var(--accent);">SFT RANE ADMIN</h1>
+    <p style="color:#94a3b8;font-size:0.86rem;margin-top:0.3rem;">Admin Email & Password ඇතුළත් කර පිවිසෙන්න</p>
+    <form id="loginForm">
+      <input type="email" id="adminEmailInput" placeholder="Admin Email" required />
+      <div class="secret-input-wrap">
+        <input type="password" id="adminPassInput" placeholder="Password" required />
+        <button type="button" class="toggle-secret-btn" id="toggleSecretBtn" aria-label="Show or hide password">
+          <svg id="eyeOpenIcon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+          <svg id="eyeClosedIcon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+            <path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
+            <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
+            <line x1="1" y1="1" x2="23" y2="23"></line>
+          </svg>
+        </button>
+      </div>
+      <button type="submit" class="btn-primary">Login</button>
+    </form>
+    <p id="loginErr" style="color:#fca5a5;font-size:0.84rem;margin-top:0.7rem;display:none;"></p>
+  </div>
+
+  <div class="admin-app" id="adminApp">
+    <header class="topbar glass">
+      <h1 style="color:var(--accent);font-size:1.45rem;">SFT RANE • Admin Panel</h1>
+      <div class="tabs">
+        <button type="button" class="tab-btn active" data-tab="allLessonsTab">All Lesson (1–25)</button>
+        <button type="button" class="tab-btn" data-tab="papersDiscTab">Discussions & Papers (1–50)</button>
+        <button type="button" class="tab-btn" data-tab="oneYearTab">1-Year Pack (1–12)</button>
+        <button type="button" class="tab-btn" data-tab="sixMonthTab">6-Month Pack (1–6)</button>
+        <button type="button" class="tab-btn" data-tab="unlockStudentTab">NIC Unlock</button>
+        <button type="button" class="tab-btn" data-tab="liveClassTab">Live Class Notice</button>
+        <button type="button" class="tab-btn" data-tab="onlineStatusTab">Online & Total</button>
+      </div>
+    </header>
+
+    <section class="panel-section glass active" id="allLessonsTab">
+      <h2 style="color:var(--accent);">All Lesson — Layers 1 to 25 (YouTube Playlists)</h2>
+      <div class="cards-grid" id="adminAllLessonsGrid"></div>
+    </section>
+
+    <section class="panel-section glass" id="papersDiscTab">
+      <h2 style="color:var(--accent);">Paper Discussion Videos & Google Drive Papers (Items 1–50)</h2>
+      <div class="cards-grid" id="adminPapersDiscGrid"></div>
+    </section>
+
+    <section class="panel-section glass" id="oneYearTab">
+      <h2 style="color:var(--accent);">1-Year Pack — Layers 1 to 12</h2>
+      <div class="cards-grid" id="adminOneYearGrid"></div>
+    </section>
+
+    <section class="panel-section glass" id="sixMonthTab">
+      <h2 style="color:var(--accent);">6-Month Pack — Layers 1 to 6</h2>
+      <div class="cards-grid" id="adminSixMonthGrid"></div>
+    </section>
+
+    <section class="panel-section glass" id="unlockStudentTab">
+      <h2 style="color:var(--accent);">ශිෂ්‍යයාගේ NIC අංකයෙන් Pack & Manual Layer Unlock කිරීම</h2>
+      <div class="search-box">
+        <input type="text" id="searchNicInput" placeholder="NIC අංකය ඇතුළත් කරන්න (උදා: 200712345678)" />
+        <button type="button" class="btn-primary" style="width:auto;" id="searchNicBtn">Search Student</button>
+      </div>
+      <div id="studentSearchResult"></div>
+    </section>
+
+    <section class="panel-section glass" id="liveClassTab">
+      <h2 style="color:var(--accent);">Live Class Notice Board (අලුත් Link දාද්දී පරණ එක Auto ඉවත් වේ)</h2>
+      <div class="item-card" style="max-width:540px;margin-top:1rem;">
+        <div>
+          <label>Notice / Live Class Title</label>
+          <input type="text" id="liveTitleInput" placeholder="උදා: අද රාත්‍රී 7.30ට SFT Special Live Class" />
+        </div>
+        <div>
+          <label>YouTube Video Link හෝ Video ID</label>
+          <input type="text" id="liveYtInput" placeholder="https://youtu.be/... හෝ https://www.youtube.com/watch?v=..." />
+        </div>
+        <button type="button" class="btn-save" id="saveLiveClassBtn">Publish Live Notice (Replace Old)</button>
+        <div class="status-txt" id="liveSaveStatus"></div>
+      </div>
+    </section>
+
+    <section class="panel-section glass" id="onlineStatusTab">
+      <h2 style="color:var(--accent);">Students Overview — Total Logged & Currently Online</h2>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Full Student Count (Log / Registered)</div>
+          <div class="stat-num" id="totalLoggedStudentsCount">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Currently Online Students (Right Now)</div>
+          <div class="stat-num online-num" id="currentlyOnlineStudentsCount">0</div>
+        </div>
+      </div>
+
+      <h3 style="color:#bae6fd;font-size:1rem;margin-bottom:0.75rem;">දැනට Online ඉන්න ළමයින්</h3>
+      <div id="onlineStudentsListContainer">
+        <p style="color:#94a3b8;">Loading...</p>
+      </div>
+    </section>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      getDoc,
+      getDocs,
+      setDoc,
+      updateDoc,
+      onSnapshot,
+      Timestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const TOTAL_DISCUSSIONS_PAPERS = 50;
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAzGl4kEO5XnEbZdHSGUjLD3Z48txeV-rk",
+      authDomain: "sft-rane-portal.firebaseapp.com",
+      projectId: "sft-rane-portal",
+      storageBucket: "sft-rane-portal.firebasestorage.app",
+      messagingSenderId: "228330396540",
+      appId: "1:228330396540:web:f3c3521d10eecacb49e2f9",
+      measurementId: "G-KJ2B3G59Z0"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const toggleSecretBtn = document.getElementById("toggleSecretBtn");
+    const secretField = document.getElementById("adminPassInput");
+    const eyeOpenIcon = document.getElementById("eyeOpenIcon");
+    const eyeClosedIcon = document.getElementById("eyeClosedIcon");
+
+    toggleSecretBtn.addEventListener("click", () => {
+      const isHidden = secretField.type === "password";
+      secretField.type = isHidden ? "text" : "password";
+      eyeOpenIcon.style.display = isHidden ? "none" : "block";
+      eyeClosedIcon.style.display = isHidden ? "block" : "none";
+    });
+
+    const lockScreen = document.getElementById("lockScreen");
+    const adminApp = document.getElementById("adminApp");
+    const loginErr = document.getElementById("loginErr");
+    let isInitialized = false;
+
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        lockScreen.style.display = "none";
+        adminApp.classList.add("show");
+        if (!isInitialized) {
+          isInitialized = true;
+          await initAllEditors();
+          startStudentCountsListeners();
+        }
+      } else {
+        lockScreen.style.display = "block";
+        adminApp.classList.remove("show");
+      }
+    });
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      loginErr.style.display = "none";
+      const email = document.getElementById("adminEmailInput").value.trim();
+      const pass = document.getElementById("adminPassInput").value;
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+      } catch (err) {
+        loginErr.textContent = "Email හෝ Password වැරදියි!";
+        loginErr.style.display = "block";
+      }
+    });
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (!btn.dataset.tab) return;
+        document.querySelectorAll(".topbar .tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".panel-section").forEach((s) => s.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    function extractYouTubeId(input) {
+      if (!input) return "";
+      const s = input.trim();
+      if (/^[a-zA-Z0-9_-]{11}$/.test(s)) return s;
+      const m = s.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/))([a-zA-Z0-9_-]{11})/);
+      return m ? m[1] : s;
+    }
+
+    function extractPlaylistId(input) {
+      if (!input) return "";
+      const s = input.trim();
+      const match = s.match(/[?&]list=([a-zA-Z0-9_-]+)/);
+      return match ? match[1] : s;
+    }
+
+    async function initAllEditors() {
+      const modsSnap = await getDocs(collection(db, "modules"));
+      const modsMap = {};
+      modsSnap.forEach((d) => { modsMap[d.id] = d.data(); });
+
+      const allGrid = document.getElementById("adminAllLessonsGrid");
+      allGrid.innerHTML = "";
+      for (let i = 1; i <= 25; i++) {
+        const id = `layer_${String(i).padStart(2, "0")}`;
+        const cur = modsMap[id] || {};
+        const card = document.createElement("div");
+        card.className = "item-card";
+        card.innerHTML = `
+          <strong style="color:var(--accent);">LAYER ${i}</strong>
+          <div>
+            <label>Layer නම</label>
+            <input type="text" class="f-name" value="${cur.name || `Layer ${i}`}" />
+          </div>
+          <div>
+            <label>YouTube Playlist Link / ID</label>
+            <input type="text" class="f-pl" value="${cur.playlistId || ""}" placeholder="https://youtube.com/playlist?list=..." />
+          </div>
+          <button type="button" class="btn-save">Save Layer ${i}</button>
+          <div class="status-txt"></div>
+        `;
+        card.querySelector(".btn-save").addEventListener("click", async () => {
+          const st = card.querySelector(".status-txt");
+          st.textContent = "Saving...";
+          const plId = extractPlaylistId(card.querySelector(".f-pl").value);
+          card.querySelector(".f-pl").value = plId;
+          await setDoc(doc(db, "modules", id), {
+            ...cur,
+            name: card.querySelector(".f-name").value.trim() || `Layer ${i}`,
+            playlistId: plId
+          }, { merge: true });
+          st.textContent = "✓ Saved!";
+        });
+        allGrid.appendChild(card);
+      }
+
+      const pdGrid = document.getElementById("adminPapersDiscGrid");
+      pdGrid.innerHTML = "";
+      for (let i = 1; i <= TOTAL_DISCUSSIONS_PAPERS; i++) {
+        const id = `layer_${String(i).padStart(2, "0")}`;
+        const cur = modsMap[id] || {};
+        const card = document.createElement("div");
+        card.className = "item-card";
+        card.innerHTML = `
+          <strong style="color:var(--accent);">ITEM ${i} (Discussion & Paper)</strong>
+          <div>
+            <label>Paper Discussion නම</label>
+            <input type="text" class="f-dname" value="${cur.discussionName || `Paper Discussion ${i}`}" />
+          </div>
+          <div>
+            <label>Discussion YouTube Link / ID</label>
+            <input type="text" class="f-dvid" value="${cur.discussionVideoId || ""}" />
+          </div>
+          <div>
+            <label>Paper (Drive) නම</label>
+            <input type="text" class="f-pname" value="${cur.paperName || `Paper ${i}`}" />
+          </div>
+          <div>
+            <label>Google Drive Link</label>
+            <input type="text" class="f-purl" value="${cur.paperDriveUrl || ""}" placeholder="https://drive.google.com/..." />
+          </div>
+          <button type="button" class="btn-save">Save Item ${i}</button>
+          <div class="status-txt"></div>
+        `;
+        card.querySelector(".btn-save").addEventListener("click", async () => {
+          const st = card.querySelector(".status-txt");
+          st.textContent = "Saving...";
+          const vid = extractYouTubeId(card.querySelector(".f-dvid").value);
+          card.querySelector(".f-dvid").value = vid;
+          await setDoc(doc(db, "modules", id), {
+            ...cur,
+            discussionName: card.querySelector(".f-dname").value.trim(),
+            discussionVideoId: vid,
+            paperName: card.querySelector(".f-pname").value.trim(),
+            paperDriveUrl: card.querySelector(".f-purl").value.trim()
+          }, { merge: true });
+          st.textContent = "✓ Saved!";
+        });
+        pdGrid.appendChild(card);
+      }
+
+      const oySnap = await getDocs(collection(db, "oneYearLayers"));
+      const oyMap = {};
+      oySnap.forEach((d) => { oyMap[d.id] = d.data(); });
+      const oyGrid = document.getElementById("adminOneYearGrid");
+      oyGrid.innerHTML = "";
+      for (let i = 1; i <= 12; i++) {
+        const id = `layer_${String(i).padStart(2, "0")}`;
+        const cur = oyMap[id] || {};
+        const card = document.createElement("div");
+        card.className = "item-card";
+        card.innerHTML = `
+          <strong style="color:var(--accent);">1-YEAR • LAYER ${i}</strong>
+          <div><label>නම</label><input type="text" class="f-n" value="${cur.name || `1-Year Layer ${i}`}" /></div>
+          <div><label>YouTube Video Link / ID</label><input type="text" class="f-v" value="${cur.videoId || ""}" /></div>
+          <button type="button" class="btn-save">Save 1-Year Layer ${i}</button>
+          <div class="status-txt"></div>
+        `;
+        card.querySelector(".btn-save").addEventListener("click", async () => {
+          const st = card.querySelector(".status-txt");
+          st.textContent = "Saving...";
+          const vid = extractYouTubeId(card.querySelector(".f-v").value);
+          card.querySelector(".f-v").value = vid;
+          await setDoc(doc(db, "oneYearLayers", id), {
+            name: card.querySelector(".f-n").value.trim(),
+            videoId: vid
+          });
+          st.textContent = "✓ Saved!";
+        });
+        oyGrid.appendChild(card);
+      }
+
+      const smSnap = await getDocs(collection(db, "sixMonthLayers"));
+      const smMap = {};
+      smSnap.forEach((d) => { smMap[d.id] = d.data(); });
+      const smGrid = document.getElementById("adminSixMonthGrid");
+      smGrid.innerHTML = "";
+      for (let i = 1; i <= 6; i++) {
+        const id = `layer_${String(i).padStart(2, "0")}`;
+        const cur = smMap[id] || {};
+        const card = document.createElement("div");
+        card.className = "item-card";
+        card.innerHTML = `
+          <strong style="color:var(--accent);">6-MONTH • LAYER ${i}</strong>
+          <div><label>නම</label><input type="text" class="f-n" value="${cur.name || `6-Month Layer ${i}`}" /></div>
+          <div><label>YouTube Video Link / ID</label><input type="text" class="f-v" value="${cur.videoId || ""}" /></div>
+          <button type="button" class="btn-save">Save 6-Month Layer ${i}</button>
+          <div class="status-txt"></div>
+        `;
+        card.querySelector(".btn-save").addEventListener("click", async () => {
+          const st = card.querySelector(".status-txt");
+          st.textContent = "Saving...";
+          const vid = extractYouTubeId(card.querySelector(".f-v").value);
+          card.querySelector(".f-v").value = vid;
+          await setDoc(doc(db, "sixMonthLayers", id), {
+            name: card.querySelector(".f-n").value.trim(),
+            videoId: vid
+          });
+          st.textContent = "✓ Saved!";
+        });
+        smGrid.appendChild(card);
+      }
+
+      const liveSnap = await getDoc(doc(db, "liveClass", "current"));
+      if (liveSnap.exists()) {
+        document.getElementById("liveTitleInput").value = liveSnap.data().title || "";
+        document.getElementById("liveYtInput").value = liveSnap.data().videoId || "";
+      }
+    }
+
+    const studentSearchResult = document.getElementById("studentSearchResult");
+
+    async function renderStudentManagerCard(nic) {
+      studentSearchResult.innerHTML = "<p>Searching...</p>";
+      const snap = await getDoc(doc(db, "students", nic));
+      if (!snap.exists()) {
+        studentSearchResult.innerHTML = `<p style="color:#fca5a5;">මෙම NIC අංකය හමු නොවීය.</p>`;
+        return;
+      }
+
+      const d = snap.data();
+      const has1Y = d.unlock1Year === true;
+      const has6M = d.unlock6Month === true;
+
+      const manualLayers = Array.isArray(d.manualUnlockedLayers)
+        ? d.manualUnlockedLayers.map(Number)
+        : [];
+
+      let layerButtonsHtml = "";
+      for (let i = 1; i <= 12; i++) {
+        const isManual = manualLayers.includes(i);
+        layerButtonsHtml += `
+          <button
+            type="button"
+            class="tab-btn manual-layer-btn ${isManual ? "active" : ""}"
+            data-layer="${i}"
+          >
+            Layer ${i}: ${isManual ? "Manual Open" : "Auto"}
+          </button>
+        `;
+      }
+
+      const activePackText = has1Y && has6M
+        ? "1-Year + 6-Month (Both)"
+        : has1Y
+          ? "1-Year Only"
+          : has6M
+            ? "6-Month Only"
+            : "None (Locked)";
+
+      studentSearchResult.innerHTML = `
+        <div class="student-result-card">
+          <h3>${d.name || "ශිෂ්‍යයා"} (${nic})</h3>
+          <p style="font-size:0.86rem;color:#94a3b8;margin-top:0.25rem;">
+            Exam: ${d.batch || "-"} | District: ${d.district || "-"} | WP: ${d.whatsapp || "-"}
+          </p>
+          <p style="font-size:0.88rem;margin-top:0.6rem;">
+            1-Year Pack: <strong>${has1Y ? "UNLOCKED" : "LOCKED"}</strong> |
+            6-Month Pack: <strong>${has6M ? "UNLOCKED" : "LOCKED"}</strong> |
+            Current Access: <strong>${activePackText}</strong>
+          </p>
+          <div class="action-row">
+            <button type="button" class="btn-save" id="toggle1YearBtn">
+              ${has1Y ? "Lock 1-Year Pack" : "Unlock 1-Year Pack"}
+            </button>
+            <button type="button" class="btn-save" id="toggle6MonthBtn">
+              ${has6M ? "Lock 6-Month Pack" : "Unlock 6-Month Pack"}
+            </button>
+          </div>
+
+          <div style="margin-top:1.1rem;">
+            <p style="font-size:0.86rem;color:#bae6fd;margin-bottom:0.5rem;">
+              Manual Layer Unlock / Lock (අවශ්‍ය Layer එක click කරන්න):
+            </p>
+            <div style="display:flex;flex-wrap:wrap;gap:0.45rem;" id="manualLayersWrap">
+              ${layerButtonsHtml}
+            </div>
+          </div>
+
+          <div class="status-txt" id="unlockStatusTxt" style="margin-top:0.6rem;"></div>
+        </div>
+      `;
+
+      document.getElementById("toggle1YearBtn").addEventListener("click", async () => {
+        const next1Y = !has1Y;
+        const payload = {
+          unlock1Year: next1Y,
+          packType: next1Y && has6M ? "both" : next1Y ? "1-year" : has6M ? "6-month" : "locked"
+        };
+        if (next1Y && !d.oneYearUnlockedAt) {
+          payload.oneYearUnlockedAt = Timestamp.now();
+        }
+        if (next1Y && !d.packUnlockedAt) {
+          payload.packUnlockedAt = Timestamp.now();
+        }
+        await updateDoc(doc(db, "students", nic), payload);
+        await renderStudentManagerCard(nic);
+      });
+
+      document.getElementById("toggle6MonthBtn").addEventListener("click", async () => {
+        const next6M = !has6M;
+        const payload = {
+          unlock6Month: next6M,
+          packType: has1Y && next6M ? "both" : has1Y ? "1-year" : next6M ? "6-month" : "locked"
+        };
+        if (next6M && !d.sixMonthUnlockedAt) {
+          payload.sixMonthUnlockedAt = Timestamp.now();
+        }
+        if (next6M && !d.packUnlockedAt) {
+          payload.packUnlockedAt = Timestamp.now();
+        }
+        await updateDoc(doc(db, "students", nic), payload);
+        await renderStudentManagerCard(nic);
+      });
+
+      document.querySelectorAll(".manual-layer-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const layerNum = Number(btn.dataset.layer);
+          const updated = manualLayers.includes(layerNum)
+            ? manualLayers.filter((n) => n !== layerNum)
+            : [...manualLayers, layerNum].sort((a, b) => a - b);
+
+          await updateDoc(doc(db, "students", nic), {
+            manualUnlockedLayers: updated
+          });
+          await renderStudentManagerCard(nic);
+        });
+      });
+    }
+
+    document.getElementById("searchNicBtn").addEventListener("click", async () => {
+      const nic = document.getElementById("searchNicInput").value.trim().toUpperCase();
+      if (!nic) return;
+      await renderStudentManagerCard(nic);
+    });
+
+    document.getElementById("saveLiveClassBtn").addEventListener("click", async () => {
+      const st = document.getElementById("liveSaveStatus");
+      st.textContent = "Updating Live Class Notice...";
+      const cleanId = extractYouTubeId(document.getElementById("liveYtInput").value);
+      document.getElementById("liveYtInput").value = cleanId;
+
+      await setDoc(doc(db, "liveClass", "current"), {
+        title: document.getElementById("liveTitleInput").value.trim() || "SFT Live Class Notice",
+        videoId: cleanId,
+        updatedAt: Timestamp.now()
+      });
+      st.textContent = "✓ පරණ Live Class link එක ඉවත් කර අලුත් Notice එක save වුණා!";
+    });
+
+    function startStudentCountsListeners() {
+      const totalEl = document.getElementById("totalLoggedStudentsCount");
+      const onlineEl = document.getElementById("currentlyOnlineStudentsCount");
+      const listContainer = document.getElementById("onlineStudentsListContainer");
+
+      onSnapshot(collection(db, "students"), (snap) => {
+        totalEl.textContent = String(snap.size);
+      });
+
+      onSnapshot(collection(db, "onlineStudents"), (snap) => {
+        const nowMs = Date.now();
+        const activeOnline = [];
+
+        snap.forEach((docSnap) => {
+          const s = docSnap.data();
+          const seenMs = s.lastSeen && typeof s.lastSeen.toMillis === "function"
+            ? s.lastSeen.toMillis()
+            : Number(s.lastSeenClientMs || 0);
+
+          if (s.isOnline === true && (nowMs - seenMs) <= 65000) {
+            activeOnline.push(s);
+          }
+        });
+
+        onlineEl.textContent = String(activeOnline.length);
+
+        if (activeOnline.length === 0) {
+          listContainer.innerHTML = `<p style="color:#94a3b8;">දැනට කිසිදු ශිෂ්‍යයෙක් Online නැත.</p>`;
+          return;
+        }
+
+        listContainer.innerHTML = "";
+        activeOnline.forEach((st) => {
+          const row = document.createElement("div");
+          row.className = "online-student-row";
+          row.innerHTML = `
+            <div>
+              <strong style="color:#86efac;">● ${st.name || "ශිෂ්‍යයා"}</strong>
+              <span style="font-size:0.84rem;color:#cbd5e1;margin-left:0.5rem;">(NIC: ${st.nic || "-"})</span>
+            </div>
+            <div style="font-size:0.82rem;color:#94a3b8;">
+              Exam: ${st.batch || "-"} • District: ${st.district || "-"}
+            </div>
+          `;
+          listContainer.appendChild(row);
+        });
+      });
+    }
+  </script>
+</body>
+</html>

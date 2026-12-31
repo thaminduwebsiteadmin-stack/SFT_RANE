@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SFT RANE | Student Dashboard</title>
+  <style>
+    :root {
+      --bg-primary: #040711;
+      --bg-secondary: #0a1f44;
+      --accent: #38bdf8;
+      --accent-2: #2563eb;
+      --accent-purple: #818cf8;
+      --glass-bg: rgba(12, 20, 38, 0.58);
+      --glass-border: rgba(125, 211, 252, 0.24);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --bg-image: none;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--bg-primary);
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.14), transparent 42%),
+        radial-gradient(circle at 85% 20%, rgba(129, 140, 248, 0.12), transparent 45%),
+        linear-gradient(135deg, rgba(4, 7, 17, 0.8), rgba(10, 31, 68, 0.72)),
+        var(--bg-image);
+      background-size: cover;
+      background-position: center center;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+      color: var(--text-main);
+      padding: 1.4rem;
+      user-select: none;
+      -webkit-user-select: none;
+      overflow-x: hidden;
+    }
+
+    @media (max-width: 768px) {
+      body {
+        background-attachment: scroll;
+      }
+    }
+
+    .ambient-bubbles-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .ambient-bubble {
+      position: absolute;
+      bottom: -80px;
+      border-radius: 50%;
+      background: radial-gradient(
+        circle at 30% 28%,
+        rgba(224, 242, 254, 0.42),
+        rgba(56, 189, 248, 0.16) 52%,
+        rgba(129, 140, 248, 0.05) 78%,
+        transparent 100%
+      );
+      border: 1px solid rgba(125, 211, 252, 0.24);
+      box-shadow: inset 0 0 12px rgba(186, 230, 253, 0.16), 0 0 18px rgba(56, 189, 248, 0.12);
+      animation: ambientFloatUp var(--float-dur, 18s) linear infinite;
+      animation-delay: var(--float-delay, 0s);
+    }
+
+    @keyframes ambientFloatUp {
+      0% {
+        transform: translate3d(0, 0, 0) scale(0.85);
+        opacity: 0;
+      }
+      12% {
+        opacity: var(--bubble-opacity, 0.55);
+      }
+      50% {
+        transform: translate3d(var(--sway-x, 28px), -52vh, 0) scale(1);
+      }
+      88% {
+        opacity: var(--bubble-opacity, 0.55);
+      }
+      100% {
+        transform: translate3d(calc(var(--sway-x, 28px) * -0.6), -112vh, 0) scale(1.08);
+        opacity: 0;
+      }
+    }
+
+    .portal-content {
+      position: relative;
+      z-index: 2;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .glass {
+      position: relative;
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.12),
+        0 12px 34px rgba(2, 6, 23, 0.5),
+        0 0 26px rgba(56, 189, 248, 0.11);
+    }
+
+    header.topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      padding: 1.2rem 1.5rem;
+      margin-bottom: 1.4rem;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+    }
+
+    .student-avatar {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--accent);
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.35);
+      background: rgba(2, 6, 23, 0.8);
+    }
+
+    .brand h1 {
+      font-size: 1.45rem;
+      background: linear-gradient(90deg, #7dd3fc, #38bdf8, #a5b4fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand p {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .student-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .pill {
+      padding: 0.4rem 0.82rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      line-height: 1.2;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(125, 211, 252, 0.28);
+      color: #e0f2fe;
+    }
+
+    .btn-dev-pill {
+      padding: 0.4rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      line-height: 1.2;
+      font-weight: 600;
+      text-decoration: none;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.24), rgba(37, 99, 235, 0.32));
+      border: 1px solid rgba(125, 211, 252, 0.45);
+      color: #f0f9ff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      transition: transform 0.16s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn-dev-pill:hover {
+      transform: translateY(-1px);
+      border-color: var(--accent);
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.28);
+    }
+
+    .btn-dev-pill:active {
+      transform: scale(0.96);
+    }
+
+    .btn-logout {
+      padding: 0.45rem 0.92rem;
+      border-radius: 10px;
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      background: rgba(239, 68, 68, 0.17);
+      color: #fecaca;
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 600;
+      transition: transform 0.16s ease, box-shadow 0.2s ease;
+    }
+
+    .section-box {
+      padding: 1.5rem;
+      margin-bottom: 1.4rem;
+    }
+
+    .section-title {
+      font-size: 1.15rem;
+      color: #7dd3fc;
+      margin-bottom: 1rem;
+      letter-spacing: 0.3px;
+    }
+
+    .main-nav-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 0.95rem;
+    }
+
+    .nav-action-btn,
+    .btn-open,
+    .btn-logout,
+    .btn-wp-send,
+    .btn-dev-pill {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .nav-action-btn {
+      padding: 1rem 1.05rem;
+      border-radius: 15px;
+      border: 1px solid rgba(125, 211, 252, 0.32);
+      background: linear-gradient(155deg, rgba(15, 23, 42, 0.84), rgba(6, 12, 26, 0.82));
+      color: #f8fafc;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .nav-action-btn::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, transparent 20%, rgba(125, 211, 252, 0.16) 50%, transparent 80%);
+      transform: translateX(-120%);
+      transition: transform 0.55s ease;
+      pointer-events: none;
+    }
+
+    .nav-action-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      box-shadow: 0 8px 24px rgba(56, 189, 248, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+
+    .nav-action-btn:hover::before {
+      transform: translateX(120%);
+    }
+
+    .nav-action-btn:active {
+      transform: scale(0.965);
+    }
+
+    .nav-action-btn.primary {
+      background: linear-gradient(135deg, #38bdf8 0%, #2563eb 55%, #6366f1 100%);
+      border: 1px solid rgba(186, 230, 253, 0.45);
+      color: #ffffff;
+      box-shadow: 0 6px 22px rgba(37, 99, 235, 0.36);
+    }
+
+    .nav-action-btn.pack-btn {
+      background: linear-gradient(155deg, rgba(14, 165, 233, 0.18), rgba(15, 23, 42, 0.8));
+    }
+
+    .btn-click-ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(224, 242, 254, 0.65) 0%, rgba(56, 189, 248, 0.35) 45%, transparent 72%);
+      transform: translate(-50%, -50%) scale(0);
+      pointer-events: none;
+      animation: nextGenRipple 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes nextGenRipple {
+      0% {
+        opacity: 0.95;
+        transform: translate(-50%, -50%) scale(0.15);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(3.2);
+      }
+    }
+
+    .notice-board-card {
+      border-left: 4px solid var(--accent);
+      padding: 1.2rem 1.35rem;
+      border-radius: 15px;
+      background: rgba(4, 10, 24, 0.74);
+      border-top: 1px solid rgba(125, 211, 252, 0.22);
+      border-right: 1px solid rgba(125, 211, 252, 0.22);
+      border-bottom: 1px solid rgba(125, 211, 252, 0.22);
+    }
+
+    .notice-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      padding: 0.24rem 0.6rem;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      border: 1px solid rgba(125, 211, 252, 0.32);
+      margin-bottom: 0.55rem;
+    }
+
+    .notice-main-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .notice-yt-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      margin-top: 0.6rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #7dd3fc;
+      text-decoration: underline;
+      word-break: break-all;
+    }
+
+    .btn-open {
+      padding: 0.6rem 1rem;
+      border: 1px solid rgba(186, 230, 253, 0.35);
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: linear-gradient(135deg, #38bdf8, #2563eb);
+      color: #fff;
+      text-decoration: none;
+      display: inline-block;
+      transition: transform 0.16s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-open:hover {
+      box-shadow: 0 5px 18px rgba(56, 189, 248, 0.35);
+    }
+
+    .btn-open:active {
+      transform: scale(0.96);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.94);
+      backdrop-filter: blur(10px);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 10000;
+      padding: 1rem;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    #videoModal.show {
+      padding: 0;
+      background: #000000;
+      backdrop-filter: none;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 960px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 18px;
+      overflow: hidden;
+    }
+
+    .modal-card.view-screen-fullscreen {
+      width: 100vw;
+      max-width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      max-height: 100vh;
+      max-height: 100dvh;
+      border-radius: 0;
+      border: none;
+      background: #000000;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.75rem 1.1rem;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.2);
+      background: rgba(10, 16, 32, 0.95);
+      flex-shrink: 0;
+    }
+
+    .modal-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--accent);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .modal-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-shrink: 0;
+    }
+
+    .btn-fs-toggle {
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(125, 211, 252, 0.4);
+      color: #e0f2fe;
+      padding: 0.35rem 0.72rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.8rem;
+    }
+
+    .btn-close {
+      background: rgba(239, 68, 68, 0.22);
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      color: #fecaca;
+      padding: 0.35rem 0.78rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.82rem;
+    }
+
+    .video-stage {
+      position: relative;
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      background: #000;
+      overflow: hidden;
+    }
+
+    .video-stage iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+      pointer-events: none;
+    }
+
+    .full-view-touch-blocker {
+      position: absolute;
+      inset: 0;
+      z-index: 8;
+      background: transparent;
+      pointer-events: auto;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    .video-watermark-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 12;
+      overflow: hidden;
+    }
+
+    .video-wm-text {
+      position: absolute;
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: rgba(255, 255, 255, 0.38);
+      text-shadow: 0 0 8px rgba(0, 0, 0, 0.9);
+      white-space: nowrap;
+      animation: moveNicNameWm 14s linear infinite alternate;
+    }
+
+    @keyframes moveNicNameWm {
+      0% { top: 10%; left: 6%; transform: rotate(-10deg); }
+      25% { top: 22%; left: 56%; transform: rotate(8deg); }
+      50% { top: 56%; left: 48%; transform: rotate(-7deg); }
+      75% { top: 72%; left: 10%; transform: rotate(9deg); }
+      100% { top: 38%; left: 28%; transform: rotate(-6deg); }
+    }
+
+    .view-custom-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.7rem 1rem;
+      background: rgba(8, 13, 26, 0.96);
+      border-top: 1px solid rgba(125, 211, 252, 0.24);
+      z-index: 15;
+      flex-shrink: 0;
+    }
+
+    .ctrl-btn {
+      padding: 0.48rem 0.95rem;
+      border-radius: 10px;
+      border: 1px solid rgba(125, 211, 252, 0.38);
+      background: linear-gradient(135deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.95));
+      color: #f8fafc;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .ctrl-btn.play-btn {
+      background: linear-gradient(135deg, #38bdf8, #2563eb);
+      border-color: rgba(186, 230, 253, 0.5);
+      color: #ffffff;
+    }
+
+    .ctrl-btn:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .ctrl-btn:active {
+      transform: scale(0.96);
+    }
+
+    .modal-body {
+      padding: 1.2rem;
+      max-height: 75vh;
+      overflow-y: auto;
+    }
+
+    .layers-pop-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .layer-pop-card {
+      padding: 0.95rem;
+      border-radius: 12px;
+      background: rgba(2, 6, 23, 0.75);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.7rem;
+    }
+
+    .layer-only-name {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #f8fafc;
+      min-height: 1.2rem;
+    }
+
+    .item-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.85rem;
+      border-radius: 12px;
+      background: rgba(2, 6, 23, 0.72);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      margin-bottom: 0.7rem;
+    }
+
+    .slip-alert-box {
+      padding: 1.6rem;
+      text-align: center;
+    }
+
+    .slip-alert-box p {
+      color: #e2e8f0;
+      font-size: 1rem;
+      line-height: 1.65;
+      margin: 0.85rem 0 1.3rem;
+    }
+
+    .btn-wp-send {
+      display: inline-block;
+      text-decoration: none;
+      padding: 0.8rem 1.3rem;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #22c55e, #15803d);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-bubbles-layer" id="ambientBubblesLayer"></div>
+
+  <div class="portal-content">
+    <header class="topbar glass">
+      <div class="brand-row">
+        <img id="studentAvatar" class="student-avatar" src="" alt="Student Photo" style="display:none;" />
+        <div class="brand">
+          <h1 id="welcomeTitle">SFT RANE</h1>
+          <p>SFT RANE Learning Portal</p>
+        </div>
+      </div>
+      <div class="student-meta">
+        <span class="pill" id="yearBadge">Exam: -</span>
+        <span class="pill" id="districtBadge">District: -</span>
+        <a class="btn-dev-pill" id="contactDevBtn" href="#" target="_blank" rel="noopener">Contact Web Developer</a>
+        <button class="btn-logout" id="logoutBtn">Logout</button>
+      </div>
+    </header>
+
+    <section class="section-box glass">
+      <h2 class="section-title">පාඩම් සහ පහසුකම්</h2>
+      <div class="main-nav-grid">
+        <button type="button" class="nav-action-btn primary" id="btnLesson">Lesson</button>
+        <button type="button" class="nav-action-btn" id="btnPaperDiscussion">Paper Discussion</button>
+        <button type="button" class="nav-action-btn" id="btnPapers">Papers</button>
+        <button type="button" class="nav-action-btn pack-btn" id="btn1YearPack">1 Year Pack</button>
+        <button type="button" class="nav-action-btn pack-btn" id="btn6MonthPack">6 Month Pack</button>
+      </div>
+    </section>
+
+    <section class="section-box glass">
+      <h2 class="section-title">Live Class Notice Board</h2>
+      <div class="notice-board-card">
+        <span class="notice-badge">NOTICE BOARD</span>
+        <div class="notice-main-row">
+          <div>
+            <strong id="liveClassTitle" style="font-size:1.03rem;">දැනට Live Class Notice එකක් නැත</strong>
+            <p style="font-size:0.84rem;color:#94a3b8;margin-top:0.25rem;">
+              Admin Panel එකෙන් අලුත් YouTube link එකක් දැමූ විට  link එක පෙන්වයි.
+            </p>
+            <a id="liveYtDirectLink" class="notice-yt-link" href="#" target="_blank" rel="noopener" style="display:none;">
+              YouTube Video Link: -
+            </a>
+          </div>
+          <button type="button" class="btn-open" id="watchLiveClassBtn">Watch Live Video</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="videoModal">
+    <div class="modal-card view-screen-fullscreen" id="viewScreenCard">
+      <div class="modal-header">
+        <div class="modal-title" id="videoModalTitle">SFT RANE View Screen</div>
+        <div class="modal-header-actions">
+          <button type="button" class="btn-fs-toggle" id="toggleNativeFsBtn">⛶ Fullscreen</button>
+          <button type="button" class="btn-close" id="closeVideoModalBtn">✕ Close</button>
+        </div>
+      </div>
+
+      <div class="video-stage">
+        <div class="full-view-touch-blocker" id="fullViewTouchBlocker" aria-hidden="true"></div>
+        <div class="video-watermark-layer">
+          <span class="video-wm-text" id="videoWatermarkText">SFT RANE</span>
+        </div>
+        <iframe
+          id="ytPlayerFrame"
+          src=""
+          title="SFT RANE Video Player"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+          allowfullscreen
+        ></iframe>
+      </div>
+
+      <div class="view-custom-controls">
+        <button type="button" class="ctrl-btn play-btn" id="playPauseBtn">❚❚ Pause</button>
+        <button type="button" class="ctrl-btn" id="volCycleBtn">🔊 Vol: 100%</button>
+        <button type="button" class="ctrl-btn" id="speedCycleBtn">Speed: 1x</button>
+        <button type="button" class="ctrl-btn" id="qualityCycleBtn">Quality: Auto</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="contentModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title" id="contentModalTitle">SFT RANE</div>
+        <button type="button" class="btn-close" id="closeContentModalBtn">✕ Close</button>
+      </div>
+      <div class="modal-body" id="contentModalBody"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="lockSlipModal">
+    <div class="modal-card slip-alert-box">
+      <h3 style="color:#fca5a5;font-size:1.2rem;">Pack Locked</h3>
+      <p id="lockSlipMsgText">මෙම කොටස අගුලු ලා ඇත විවෘත කර ගැනීමට මුදල් ගෙවූ Slip පත Admin වෙත යොමු කරන්න ස්තූතියි</p>
+      <a id="wpSlipSendLink" class="btn-wp-send" href="#" target="_blank" rel="noopener">
+        WhatsApp (0762994369) වෙත Slip පත යවන්න
+      </a>
+      <div style="margin-top:0.9rem;">
+        <button type="button" class="btn-close" id="closeLockSlipBtn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      getDoc,
+      getDocs,
+      setDoc,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const LOCKED_PACK_NOTICE =
+      "මෙම කොටස අගුලු ලා ඇත විවෘත කර ගැනීමට මුදල් ගෙවූ Slip පත Admin වෙත යොමු කරන්න ස්තූතියි";
+
+    const BG_IMAGE_URL = "";
+    if (BG_IMAGE_URL) {
+      document.body.style.setProperty("--bg-image", `url("${BG_IMAGE_URL}")`);
+    }
+
+    const ambientBubblesLayer = document.getElementById("ambientBubblesLayer");
+    const totalAmbientBubbles = 16;
+
+    for (let i = 0; i < totalAmbientBubbles; i++) {
+      const b = document.createElement("span");
+      b.className = "ambient-bubble";
+
+      const size = Math.floor(Math.random() * 42) + 14;
+      const leftPos = (Math.random() * 96 + 2).toFixed(1) + "%";
+      const dur = (Math.random() * 14 + 14).toFixed(1) + "s";
+      const delay = -(Math.random() * 20).toFixed(1) + "s";
+      const swayX = (Math.random() * 70 - 35).toFixed(0) + "px";
+      const opacity = (Math.random() * 0.35 + 0.25).toFixed(2);
+
+      b.style.width = `${size}px`;
+      b.style.height = `${size}px`;
+      b.style.left = leftPos;
+      b.style.setProperty("--float-dur", dur);
+      b.style.setProperty("--float-delay", delay);
+      b.style.setProperty("--sway-x", swayX);
+      b.style.setProperty("--bubble-opacity", opacity);
+
+      ambientBubblesLayer.appendChild(b);
+    }
+
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest("button, a.btn-open, a.btn-wp-send, a.btn-dev-pill");
+      if (!btn) return;
+
+      const rect = btn.getBoundingClientRect();
+      const x = e.clientX ? e.clientX - rect.left : rect.width / 2;
+      const y = e.clientY ? e.clientY - rect.top : rect.height / 2;
+      const maxDim = Math.max(rect.width, rect.height);
+
+      const ripple = document.createElement("span");
+      ripple.className = "btn-click-ripple";
+      ripple.style.width = `${maxDim}px`;
+      ripple.style.height = `${maxDim}px`;
+      ripple.style.left = `${x}px`;
+      ripple.style.top = `${y}px`;
+
+      btn.appendChild(ripple);
+      ripple.addEventListener("animationend", () => ripple.remove(), { once: true });
+    });
+
+    const sessionRaw = sessionStorage.getItem("sft_rane_session");
+    if (!sessionRaw) {
+      window.location.href = "index.html";
+    }
+    const student = JSON.parse(sessionRaw);
+
+    if (student.photo) {
+      const avatar = document.getElementById("studentAvatar");
+      avatar.src = student.photo;
+      avatar.style.display = "block";
+    }
+
+    document.getElementById("welcomeTitle").textContent = `ආයුබෝවන්, ${student.name}`;
+    document.getElementById("yearBadge").textContent = `Exam: ${student.batch || "-"}`;
+    document.getElementById("districtBadge").textContent = `District: ${student.district || "-"}`;
+    document.getElementById("videoWatermarkText").textContent = `${student.nic || ""} • ${student.name || ""} • SFT RANE`;
+
+    const devMsg = encodeURIComponent(
+      `ආයුබෝවන් Web Developer, SFT RANE portal සම්බන්ධව උදව්වක් අවශ්‍යයි. නම: ${student.name || "-"} | NIC: ${student.nic || "-"}`
+    );
+    document.getElementById("contactDevBtn").href = `https://wa.me/94762994369?text=${devMsg}`;
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAzGl4kEO5XnEbZdHSGUjLD3Z48txeV-rk",
+      authDomain: "sft-rane-portal.firebaseapp.com",
+      projectId: "sft-rane-portal",
+      storageBucket: "sft-rane-portal.firebasestorage.app",
+      messagingSenderId: "228330396540",
+      appId: "1:228330396540:web:f3c3521d10eecacb49e2f9",
+      measurementId: "G-KJ2B3G59Z0"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // Online presence heartbeat every 20s while dashboard is open
+    const cleanNic = (student.nic || "").toUpperCase();
+    async function sendOnlineHeartbeat(isOnline = true) {
+      if (!cleanNic) return;
+      try {
+        await setDoc(doc(db, "onlineStudents", cleanNic), {
+          nic: cleanNic,
+          name: student.name || "-",
+          batch: student.batch || "-",
+          district: student.district || "-",
+          isOnline,
+          lastSeen: serverTimestamp(),
+          lastSeenClientMs: Date.now()
+        }, { merge: true });
+      } catch (_) {}
+    }
+
+    sendOnlineHeartbeat(true);
+    const heartbeatTimer = setInterval(() => {
+      if (!document.hidden) {
+        sendOnlineHeartbeat(true);
+      }
+    }, 20000);
+
+    window.addEventListener("pagehide", () => {
+      clearInterval(heartbeatTimer);
+      sendOnlineHeartbeat(false);
+    });
+
+    const videoModal = document.getElementById("videoModal");
+    const viewScreenCard = document.getElementById("viewScreenCard");
+    const videoModalTitle = document.getElementById("videoModalTitle");
+    const ytPlayerFrame = document.getElementById("ytPlayerFrame");
+    const closeVideoModalBtn = document.getElementById("closeVideoModalBtn");
+    const toggleNativeFsBtn = document.getElementById("toggleNativeFsBtn");
+    const fullViewTouchBlocker = document.getElementById("fullViewTouchBlocker");
+
+    const playPauseBtn = document.getElementById("playPauseBtn");
+    const volCycleBtn = document.getElementById("volCycleBtn");
+    const speedCycleBtn = document.getElementById("speedCycleBtn");
+    const qualityCycleBtn = document.getElementById("qualityCycleBtn");
+
+    let isPlaying = true;
+    const volumeLevels = [100, 50, 0];
+    let volIdx = 0;
+    const speeds = [1, 1.25, 1.5, 2];
+    let speedIdx = 0;
+    const qualities = ["Auto", "1080p", "720p", "480p"];
+    let qualityIdx = 0;
+
+    function postToYtPlayer(func, args = []) {
+      if (!ytPlayerFrame || !ytPlayerFrame.contentWindow) return;
+      ytPlayerFrame.contentWindow.postMessage(
+        JSON.stringify({ event: "command", func, args }),
+        "*"
+      );
+    }
+
+    function applyCurrentVolume() {
+      const level = volumeLevels[volIdx];
+      if (level === 0) {
+        postToYtPlayer("mute");
+      } else {
+        postToYtPlayer("unMute");
+        postToYtPlayer("setVolume", [level]);
+      }
+    }
+
+    function syncControlLabels() {
+      playPauseBtn.textContent = isPlaying ? "❚❚ Pause" : "▶ Play";
+      const level = volumeLevels[volIdx];
+      if (level === 0) {
+        volCycleBtn.textContent = "🔇 Mute";
+      } else if (level === 50) {
+        volCycleBtn.textContent = "🔉 Vol: 50%";
+      } else {
+        volCycleBtn.textContent = "🔊 Vol: 100%";
+      }
+      speedCycleBtn.textContent = `Speed: ${speeds[speedIdx]}x`;
+      qualityCycleBtn.textContent = `Quality: ${qualities[qualityIdx]}`;
+    }
+
+    playPauseBtn.addEventListener("click", () => {
+      if (isPlaying) {
+        postToYtPlayer("pauseVideo");
+        isPlaying = false;
+      } else {
+        postToYtPlayer("playVideo");
+        isPlaying = true;
+      }
+      syncControlLabels();
+    });
+
+    volCycleBtn.addEventListener("click", () => {
+      volIdx = (volIdx + 1) % volumeLevels.length;
+      applyCurrentVolume();
+      syncControlLabels();
+    });
+
+    speedCycleBtn.addEventListener("click", () => {
+      speedIdx = (speedIdx + 1) % speeds.length;
+      const rate = speeds[speedIdx];
+      postToYtPlayer("setPlaybackRate", [rate]);
+      syncControlLabels();
+    });
+
+    qualityCycleBtn.addEventListener("click", () => {
+      qualityIdx = (qualityIdx + 1) % qualities.length;
+      const q = qualities[qualityIdx];
+      const ytQualityMap = {
+        "Auto": "default",
+        "1080p": "hd1080",
+        "720p": "hd720",
+        "480p": "large"
+      };
+      postToYtPlayer("setPlaybackQuality", [ytQualityMap[q] || "default"]);
+      syncControlLabels();
+    });
+
+    ["click", "mousedown", "mouseup", "dblclick", "contextmenu", "touchstart", "touchmove", "touchend"].forEach((evtName) => {
+      fullViewTouchBlocker.addEventListener(
+        evtName,
+        (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+        },
+        { passive: false }
+      );
+    });
+
+    async function requestViewScreenFullscreen() {
+      try {
+        if (!document.fullscreenElement && viewScreenCard.requestFullscreen) {
+          await viewScreenCard.requestFullscreen();
+        }
+      } catch (_) {}
+    }
+
+    async function exitViewScreenFullscreen() {
+      try {
+        if (document.fullscreenElement && document.exitFullscreen) {
+          await document.exitFullscreen();
+        }
+      } catch (_) {}
+    }
+
+    toggleNativeFsBtn.addEventListener("click", async () => {
+      if (!document.fullscreenElement) {
+        await requestViewScreenFullscreen();
+      } else {
+        await exitViewScreenFullscreen();
+      }
+    });
+
+    document.addEventListener("fullscreenchange", () => {
+      toggleNativeFsBtn.textContent = document.fullscreenElement ? "⤢ Exit FS" : "⛶ Fullscreen";
+    });
+
+    function openViewScreen(title, embedUrl) {
+      isPlaying = true;
+      volIdx = 0;
+      speedIdx = 0;
+      qualityIdx = 0;
+      syncControlLabels();
+
+      const sep = embedUrl.includes("?") ? "&" : "?";
+      const controlledUrl = `${embedUrl}${sep}enablejsapi=1&controls=0&disablekb=1&fs=0&iv_load_policy=3&rel=0&modestbranding=1`;
+
+      videoModalTitle.textContent = title;
+      ytPlayerFrame.src = controlledUrl;
+      videoModal.classList.add("show");
+      requestViewScreenFullscreen();
+    }
+
+    async function closeViewScreen() {
+      videoModal.classList.remove("show");
+      ytPlayerFrame.src = "";
+      await exitViewScreenFullscreen();
+    }
+
+    closeVideoModalBtn.addEventListener("click", closeViewScreen);
+
+    const contentModal = document.getElementById("contentModal");
+    const contentModalTitle = document.getElementById("contentModalTitle");
+    const contentModalBody = document.getElementById("contentModalBody");
+    document.getElementById("closeContentModalBtn").addEventListener("click", () => contentModal.classList.remove("show"));
+    contentModal.addEventListener("click", (e) => {
+      if (e.target === contentModal) contentModal.classList.remove("show");
+    });
+
+    const lockSlipModal = document.getElementById("lockSlipModal");
+    const lockSlipMsgText = document.getElementById("lockSlipMsgText");
+    const wpSlipSendLink = document.getElementById("wpSlipSendLink");
+    document.getElementById("closeLockSlipBtn").addEventListener("click", () => lockSlipModal.classList.remove("show"));
+
+    function showLockedPackAlert(packLabel) {
+      lockSlipMsgText.textContent = LOCKED_PACK_NOTICE;
+      alert(LOCKED_PACK_NOTICE);
+      const msg = encodeURIComponent(
+        `SFT RANE - ${packLabel} විවෘත කර ගැනීමට මුදල් ගෙවූ Slip පත එවමි. NIC: ${student.nic}`
+      );
+      wpSlipSendLink.href = `https://wa.me/94762994369?text=${msg}`;
+      lockSlipModal.classList.add("show");
+    }
+
+    const freshStudentSnap = await getDoc(doc(db, "students", student.nic));
+    const latestStudent = freshStudentSnap.exists() ? freshStudentSnap.data() : student;
+
+    const unlockedOneYear = latestStudent.unlock1Year === true;
+    const unlockedSixMonth = latestStudent.unlock6Month === true;
+
+    document.getElementById("btnLesson").addEventListener("click", async () => {
+      contentModalTitle.textContent = "Lesson (Layers 1–25)";
+      contentModalBody.innerHTML = "<p>පූරණය වෙමින් පවතී...</p>";
+      contentModal.classList.add("show");
+
+      const snap = await getDocs(collection(db, "modules"));
+      const map = {};
+      snap.forEach((d) => { map[d.id] = d.data(); });
+
+      const grid = document.createElement("div");
+      grid.className = "layers-pop-grid";
+
+      for (let i = 1; i <= 25; i++) {
+        const id = `layer_${String(i).padStart(2, "0")}`;
+        const item = map[id] || {};
+        const adminGivenName = (item.name || "").trim();
+        const playlistId = (item.playlistId || "").trim();
+
+        const card = document.createElement("div");
+        card.className = "layer-pop-card";
+        card.innerHTML = `
+          <div class="layer-only-name">${adminGivenName}</div>
+          <button type="button" class="btn-open">Open</button>
+        `;
+        card.querySelector("button").addEventListener("click", () => {
+          if (!playlistId) {
+            alert("මෙම කොටසට තවම Playlist link එකක් Admin Panel එකෙන් දමා නැත.");
+            return;
+          }
+          contentModal.classList.remove("show");
+          openViewScreen(adminGivenName || "Lesson Playlist", `https://www.youtube-nocookie.com/embed/videoseries?list=${playlistId}&autoplay=1`);
+        });
+        grid.appendChild(card);
+      }
+
+      contentModalBody.innerHTML = "";
+      contentModalBody.appendChild(grid);
+    });
+
+    document.getElementById("btnPaperDiscussion").addEventListener("click", async () => {
+      contentModalTitle.textContent = "Paper Discussion";
+      contentModalBody.innerHTML = "<p>පූරණය වෙමින් පවතී...</p>";
+      contentModal.classList.add("show");
+
+      const snap = await getDocs(collection(db, "modules"));
+      const entries = [];
+      snap.forEach((d) => {
+        const val = d.data();
+        if (val.discussionVideoId) {
+          entries.push({
+            id: d.id,
+            name: (val.discussionName || "").trim(),
+            videoId: val.discussionVideoId.trim()
+          });
+        }
+      });
+      entries.sort((a, b) => a.id.localeCompare(b.id));
+
+      contentModalBody.innerHTML = "";
+      if (entries.length === 0) {
+        contentModalBody.innerHTML = `<p style="color:#94a3b8;">Paper Discussion videos තවම එකතු කර නැත.</p>`;
+        return;
+      }
+
+      entries.forEach((it) => {
+        const row = document.createElement("div");
+        row.className = "item-row";
+        row.innerHTML = `<strong>${it.name}</strong><button type="button" class="btn-open">Watch Video</button>`;
+        row.querySelector("button").addEventListener("click", () => {
+          contentModal.classList.remove("show");
+          openViewScreen(it.name || "Paper Discussion", `https://www.youtube-nocookie.com/embed/${it.videoId}?autoplay=1`);
+        });
+        contentModalBody.appendChild(row);
+      });
+    });
+
+    document.getElementById("btnPapers").addEventListener("click", async () => {
+      contentModalTitle.textContent = "Papers";
+      contentModalBody.innerHTML = "<p>පූරණය වෙමින් පවතී...</p>";
+      contentModal.classList.add("show");
+
+      const snap = await getDocs(collection(db, "modules"));
+      const entries = [];
+      snap.forEach((d) => {
+        const val = d.data();
+        if (val.paperDriveUrl) {
+          entries.push({
+            id: d.id,
+            name: (val.paperName || "").trim(),
+            driveUrl: val.paperDriveUrl.trim()
+          });
+        }
+      });
+      entries.sort((a, b) => a.id.localeCompare(b.id));
+
+      contentModalBody.innerHTML = "";
+      if (entries.length === 0) {
+        contentModalBody.innerHTML = `<p style="color:#94a3b8;">Papers links තවම එකතු කර නැත.</p>`;
+        return;
+      }
+
+      entries.forEach((it) => {
+        const row = document.createElement("div");
+        row.className = "item-row";
+        row.innerHTML = `<strong>${it.name}</strong><a class="btn-open" href="${it.driveUrl}" target="_blank" rel="noopener">Open Paper</a>`;
+        contentModalBody.appendChild(row);
+      });
+    });
+
+    function getCycleState(startTs, totalLayers) {
+      const startDate = startTs && typeof startTs.toDate === "function" ? startTs.toDate() : new Date();
+      const diffMs = Math.max(0, Date.now() - startDate.getTime());
+      const elapsedDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+
+      const currentCycleIndex = Math.floor(elapsedDays / 30) + 1;
+      const isFinalMonthAllUnlocked = currentCycleIndex >= totalLayers;
+      const daysIntoCurrentCycle = elapsedDays % 30;
+      const daysLeftToLock = Math.max(0, 30 - daysIntoCurrentCycle);
+
+      return {
+        elapsedDays,
+        currentCycleIndex,
+        isFinalMonthAllUnlocked,
+        daysLeftToLock
+      };
+    }
+
+    async function openPackLayersModal({ packTitle, collectionName, count, isUnlocked, startTs, studentData }) {
+      if (!isUnlocked) {
+        showLockedPackAlert(packTitle);
+        return;
+      }
+
+      const {
+        elapsedDays,
+        currentCycleIndex,
+        isFinalMonthAllUnlocked,
+        daysLeftToLock
+      } = getCycleState(startTs, count);
+
+      const manualList = Array.isArray(studentData.manualUnlockedLayers)
+        ? studentData.manualUnlockedLayers.map(Number)
+        : [];
+
+      const headerNote = isFinalMonthAllUnlocked
+        ? `${packTitle} (අවසාන මාසය — සියලුම Layers විවෘතයි)`
+        : `${packTitle} (Active Layer ${Math.min(count, currentCycleIndex)} • Lock වීමට තව දින ${daysLeftToLock})`;
+
+      contentModalTitle.textContent = headerNote;
+      contentModalBody.innerHTML = "<p>පූරණය වෙමින් පවතී...</p>";
+      contentModal.classList.add("show");
+
+      const snap = await getDocs(collection(db, collectionName));
+      const map = {};
+      snap.forEach((d) => { map[d.id] = d.data(); });
+
+      const grid = document.createElement("div");
+      grid.className = "layers-pop-grid";
+
+      for (let i = 1; i <= count; i++) {
+        const id = `layer_${String(i).padStart(2, "0")}`;
+        const item = map[id] || {};
+        const adminGivenName = (item.name || "").trim();
+        const videoId = (item.videoId || "").trim();
+
+        const isManualOpen = manualList.includes(i);
+        const isCurrentActiveLayer = !isFinalMonthAllUnlocked && (i === currentCycleIndex);
+        const isLayerOpen = isFinalMonthAllUnlocked || isCurrentActiveLayer || isManualOpen;
+
+        let statusLabel = "";
+        let btnText = "";
+        let lockReason = "";
+
+        if (isFinalMonthAllUnlocked) {
+          statusLabel = "✓ විවෘතයි (අවසාන මාසය)";
+          btnText = "Watch Video";
+        } else if (isCurrentActiveLayer) {
+          statusLabel = `⏳ Lock වීමට තව දින ${daysLeftToLock}`;
+          btnText = "Watch Video";
+        } else if (isManualOpen) {
+          statusLabel = "🔓 Admin Manual Unlock";
+          btnText = "Watch Video";
+        } else if (i < currentCycleIndex) {
+          statusLabel = "🔒 කාලය අවසන් වී Lock වී ඇත";
+          btnText = "Locked";
+          lockReason = "මෙම Layer එකේ කාලය අවසන් වී දැන් Lock වී ඇත.";
+        } else {
+          const daysUntilThisStarts = Math.max(1, ((i - 1) * 30) - elapsedDays);
+          statusLabel = `🔒 තව දින ${daysUntilThisStarts}කින් විවෘත වේ`;
+          btnText = "Locked";
+          lockReason = `මෙම Layer එක තවම unlock වී නැත (තව දින ${daysUntilThisStarts}කින් විවෘත වේ).`;
+        }
+
+        const card = document.createElement("div");
+        card.className = "layer-pop-card";
+        card.style.opacity = isLayerOpen ? "1" : "0.6";
+        card.innerHTML = `
+          <div>
+            <div class="layer-only-name">${adminGivenName}</div>
+            <div style="font-size:0.78rem;color:${isLayerOpen ? "#86efac" : "#fca5a5"};margin-top:0.35rem;">
+              ${statusLabel}
+            </div>
+          </div>
+          <button type="button" class="btn-open">${btnText}</button>
+        `;
+
+        card.querySelector("button").addEventListener("click", () => {
+          if (!isLayerOpen) {
+            alert(lockReason);
+            return;
+          }
+          if (!videoId) {
+            alert("මෙම කොටසට තවම Video එකක් Admin Panel එකෙන් දමා නැත.");
+            return;
+          }
+          contentModal.classList.remove("show");
+          openViewScreen(adminGivenName || packTitle, `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1`);
+        });
+
+        grid.appendChild(card);
+      }
+
+      contentModalBody.innerHTML = "";
+      contentModalBody.appendChild(grid);
+    }
+
+    document.getElementById("btn1YearPack").addEventListener("click", () => {
+      openPackLayersModal({
+        packTitle: "1 Year Pack",
+        collectionName: "oneYearLayers",
+        count: 12,
+        isUnlocked: unlockedOneYear,
+        startTs: latestStudent.oneYearUnlockedAt || latestStudent.packUnlockedAt || latestStudent.createdAt,
+        studentData: latestStudent
+      });
+    });
+
+    document.getElementById("btn6MonthPack").addEventListener("click", () => {
+      openPackLayersModal({
+        packTitle: "6 Month Pack",
+        collectionName: "sixMonthLayers",
+        count: 6,
+        isUnlocked: unlockedSixMonth,
+        startTs: latestStudent.sixMonthUnlockedAt || latestStudent.packUnlockedAt || latestStudent.createdAt,
+        studentData: latestStudent
+      });
+    });
+
+    const liveSnap = await getDoc(doc(db, "liveClass", "current"));
+    const liveData = liveSnap.exists() ? liveSnap.data() : {};
+    const liveVideoId = (liveData.videoId || "").trim();
+    const liveTitle = (liveData.title || "SFT Live Class Notice").trim();
+    const liveYtDirectLink = document.getElementById("liveYtDirectLink");
+
+    document.getElementById("liveClassTitle").textContent = liveVideoId
+      ? liveTitle
+      : "දැනට Live Class Notice එකක් නැත";
+
+    if (liveVideoId) {
+      const fullYtUrl = `https://www.youtube.com/watch?v=${liveVideoId}`;
+      liveYtDirectLink.href = fullYtUrl;
+      liveYtDirectLink.textContent = `YouTube Video Link: ${fullYtUrl}`;
+      liveYtDirectLink.style.display = "inline-flex";
+    } else {
+      liveYtDirectLink.style.display = "none";
+    }
+
+    document.getElementById("watchLiveClassBtn").addEventListener("click", () => {
+      if (!liveVideoId) {
+        alert("දැනට Live Class YouTube link එකක් Admin Panel එකෙන් දමා නැත.");
+        return;
+      }
+      openViewScreen(liveTitle, `https://www.youtube-nocookie.com/embed/${liveVideoId}?autoplay=1`);
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      clearInterval(heartbeatTimer);
+      await sendOnlineHeartbeat(false);
+      sessionStorage.removeItem("sft_rane_session");
+      window.location.href = "index.html";
+    });
+  </script>
+</body>
+</html>
